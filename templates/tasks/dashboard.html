@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - FocusFlow{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <!-- Sidebar / Projects List -->
+    <div class="md:col-span-1 bg-white p-4 rounded-lg shadow-md">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Projects</h2>
+        <ul class="space-y-2">
+            {% for project in projects %}
+                <li class="group flex justify-between items-center pr-2">
+                    <a href="#" class="flex-grow block px-4 py-2 rounded hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors">
+                        {{ project.title }}
+                        <span class="text-xs text-gray-400 block">{{ project.description|truncatechars:30 }}</span>
+                    </a>
+                    <button hx-post="{% url 'archive-project' project.pk %}" hx-confirm="Archive this project?" class="hidden group-hover:block text-gray-400 hover:text-red-500">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                    </button>
+                </li>
+            {% empty %}
+                <li class="text-gray-500 italic">No projects yet.</li>
+            {% endfor %}
+        </ul>
+        <button hx-get="{% url 'create-project' %}" hx-target="#modal-container" hx-swap="innerHTML" class="mt-4 w-full bg-blue-100 text-blue-600 px-4 py-2 rounded hover:bg-blue-200 transition-colors">
+            + New Project
+        </button>
+    </div>
+
+    <!-- Main Content / Task Board -->
+    <div class="md:col-span-3">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Your Tasks</h1>
+            <div class="flex space-x-2 items-center">
+                <button hx-get="{% url 'create-task' %}" hx-target="#modal-container" hx-swap="innerHTML" class="mr-4 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded shadow text-sm font-bold">
+                    + New Task
+                </button>
+                <button hx-get="{% url 'task-list' %}?status=TODO" hx-target="#task-list-container" class="px-4 py-2 bg-white border rounded hover:bg-gray-50 text-sm">To Do</button>
+                <button hx-get="{% url 'task-list' %}?status=IN_PROGRESS" hx-target="#task-list-container" class="px-4 py-2 bg-white border rounded hover:bg-gray-50 text-sm">In Progress</button>
+                <button hx-get="{% url 'task-list' %}?status=DONE" hx-target="#task-list-container" class="px-4 py-2 bg-white border rounded hover:bg-gray-50 text-sm">Done</button>
+                <button hx-get="{% url 'task-list' %}" hx-target="#task-list-container" class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900 text-sm">All</button>
+            </div>
+        </div>
+
+        <div id="task-list-container" class="bg-white rounded-lg shadow-md min-h-[400px]">
+            {% include 'tasks/partials/task_list.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

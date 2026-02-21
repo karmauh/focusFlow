@@ -1,0 +1,78 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}FocusFlow{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="bg-gray-100 font-sans antialiased text-gray-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <nav class="bg-white shadow-md">
+      <div
+        class="container mx-auto px-4 py-3 flex justify-between items-center"
+      >
+        <a href="/" class="text-xl font-bold text-blue-600">FocusFlow</a>
+        <div>
+          {% if user.is_authenticated %}
+          <span class="mr-4 text-gray-600">Hello, {{ user.username }}</span>
+          <a href="{% url 'logout' %}" class="text-red-500 hover:text-red-700"
+            >Logout</a
+          >
+          {% else %}
+          <a
+            href="{% url 'login' %}"
+            class="mr-4 text-blue-500 hover:text-blue-700"
+            >Login</a
+          >
+          <a
+            href="{% url 'register' %}"
+            class="text-blue-500 hover:text-blue-700"
+            >Register</a
+          >
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main id="body-container" class="container mx-auto px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Modal Container -->
+    <div id="modal-container"></div>
+
+    <script>
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            // Optional: Re-initialize specific JS if needed
+        });
+        
+        document.body.addEventListener('projectListChanged', function(evt) {
+            // Close modal
+            const modal = document.getElementById('project-modal');
+            if(modal) modal.remove();
+            // Refresh page to see new project in sidebar (simplest for now)
+            window.location.reload(); 
+        });
+
+        document.body.addEventListener('taskListChanged', function(evt) {
+            // Close modal
+            const modal = document.getElementById('task-modal');
+            if(modal) modal.remove();
+            // Refresh task list
+            // We use htmx.ajax to trigger a GET request to the tasks url and target the container
+            // Simpler approach: trigger a click on the "All" or current filter button if we had ID reference
+            // Or just direct HTMX call:
+            htmx.ajax('GET', '{% url "task-list" %}', {target:'#task-list-container'});
+        });
+    </script>
+
+    <footer class="bg-white border-t mt-auto py-6">
+      <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+        &copy; 2026 FocusFlow. All rights reserved.
+      </div>
+    </footer>
+  </body>
+</html>

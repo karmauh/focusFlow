@@ -1,0 +1,29 @@
+<form hx-post="{% url 'register' %}" hx-target="#register-form-container" hx-swap="outerHTML">
+    {% csrf_token %}
+    {% if form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <p>Please fix the errors below.</p>
+        </div>
+    {% endif %}
+    
+    {% for field in form %}
+    <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+            <p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>
+        {% endif %}
+        {% for error in field.errors %}
+            <p class="text-red-500 text-xs italic">{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    
+    <button class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">
+        Register
+    </button>
+    
+    <p class="mt-4 text-center text-sm">
+        Already have an account? <a href="{% url 'login' %}" class="text-blue-500 hover:underline">Login</a>
+    </p>
+</form>
